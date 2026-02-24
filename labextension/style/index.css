@@ -1,0 +1,210 @@
+.jp-NotebookAgentSidebar {
+  --na-bg: linear-gradient(145deg, #f8fafc 0%, #f1f5f9 45%, #ffffff 100%);
+  --na-panel: #ffffff;
+  --na-border: #cbd5e1;
+  --na-text: #0f172a;
+  --na-muted: #475569;
+  --na-primary: #0ea5e9;
+  --na-primary-2: #38bdf8;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: var(--na-text);
+  padding: 10px;
+  border-left: 1px solid var(--na-border);
+  background: var(--na-bg);
+}
+
+.jp-NotebookAgentSidebar textarea {
+  min-height: 84px;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  flex-shrink: 0;
+}
+
+.jp-NotebookAgentSidebar input,
+.jp-NotebookAgentSidebar textarea {
+  border: 1px solid var(--na-border);
+  border-radius: 8px;
+  background: var(--na-panel);
+  color: var(--na-text);
+  padding: 8px 10px;
+}
+
+.jp-NotebookAgentButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.jp-NotebookAgentButtons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--na-border);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--na-text);
+  padding: 6px 10px;
+  cursor: pointer;
+  min-height: 32px;
+  line-height: 1.2;
+}
+
+.jp-NotebookAgentButtons button:first-child {
+  background: linear-gradient(90deg, var(--na-primary), var(--na-primary-2));
+  border-color: transparent;
+  color: #07111b;
+  font-weight: 600;
+}
+
+.jp-NotebookAgentSummary {
+  font-size: 12px;
+  line-height: 1.5;
+  word-break: break-word;
+  white-space: pre-wrap;
+  border-radius: 6px;
+  border: 1px solid var(--na-border);
+  background: #f8fafc;
+  color: var(--na-muted);
+  padding: 7px 10px;
+  max-height: 110px;
+  overflow-y: auto;
+  flex-shrink: 0;
+  display: none;
+}
+
+.jp-NotebookAgentSummary.na-has-text {
+  display: block;
+}
+
+.jp-NotebookAgentSummary.na-info {
+  border-color: #bae6fd;
+  background: #f0f9ff;
+  color: #0369a1;
+}
+
+.jp-NotebookAgentSummary.na-success {
+  border-color: #86efac;
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.jp-NotebookAgentSummary.na-warn {
+  border-color: #fcd34d;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.jp-NotebookAgentSummary.na-error {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.jp-NotebookAgentHistoryHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.jp-NotebookAgentHistoryTitle {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--na-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex: 1;
+}
+
+.jp-NotebookAgentHistoryAction {
+  font-size: 11px;
+  padding: 2px 8px;
+  border: 1px solid var(--na-border);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--na-muted);
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.jp-NotebookAgentHistoryAction:hover {
+  background: #f1f5f9;
+  color: var(--na-text);
+}
+
+.jp-NotebookAgentHistory {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 8px;
+}
+
+.jp-NotebookAgentHistoryItem {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jp-NotebookAgentHistoryMeta {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.jp-NotebookAgentHistoryPrompt {
+  font-size: 12px;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.jp-NotebookAgentHistorySummary {
+  font-size: 12px;
+  color: #334155;
+}
+
+.jp-NotebookAgentHistoryEmpty {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.jp-Notebook .jp-NotebookAgentPreviewCell {
+  border: 1px solid #86efac;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 70%);
+}
+
+.jp-NotebookAgentSideIcon {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid #0284c7;
+  background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+  color: #075985;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.jp-NotebookAgentSideIcon::before {
+  content: 'AI';
+}

@@ -1,0 +1,20 @@
+# Node
+labextension/node_modules/
+labextension/lib/
+labextension/static/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+.venv/
+venv/
+
+# JupyterLab build artifacts
+.ipynb_checkpoints/
+*.ipynb
+
+# Env / secrets
+.env
