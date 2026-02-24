@@ -59,6 +59,7 @@ class AgentSidebarWidget extends Widget {
   private previewChangedCellIndexes: number[] = [];
   private lastExecutionResult: any | null = null;
   private historyItems: HistoryItem[] = [];
+  private lineDiffGeneration = 0;
 
   constructor(tracker: INotebookTracker) {
     super({ node: document.createElement('div') });
@@ -378,7 +379,111 @@ class AgentSidebarWidget extends Widget {
     return changed;
   }
 
+  // LCS-based line diff. Returns ops in order: 'eq' | 'ins' | 'del'.
+  private computeLineDiff(
+    before: string,
+    after: string
+  ): Array<{ op: 'eq' | 'ins' | 'del'; line: string }> {
+    const a = before.length === 0 ? [] : before.split('\n');
+    const b = after.length === 0 ? [] : after.split('\n');
+    // Skip expensive diff for very large cells.
+    if (a.length > 500 || b.length > 500) {
+      return b.map(l => ({ op: 'ins' as const, line: l }));
+    }
+    const m = a.length;
+    const n = b.length;
+    const dp: number[][] = Array.from({ length: m + 1 }, () =>
+      new Array(n + 1).fill(0)
+    );
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        dp[i][j] =
+          a[i - 1] === b[j - 1]
+            ? dp[i - 1][j - 1] + 1
+            : Math.max(dp[i - 1][j], dp[i][j - 1]);
+      }
+    }
+    const result: Array<{ op: 'eq' | 'ins' | 'del'; line: string }> = [];
+    let i = m;
+    let j = n;
+    while (i > 0 || j > 0) {
+      if (i > 0 && j > 0 && a[i - 1] === b[j - 1]) {
+        result.unshift({ op: 'eq', line: b[j - 1] });
+        i--;
+        j--;
+      } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
+        result.unshift({ op: 'ins', line: b[j - 1] });
+        j--;
+      } else {
+        result.unshift({ op: 'del', line: a[i - 1] });
+        i--;
+      }
+    }
+    return result;
+  }
+
+  // Stamps diff colours directly onto CodeMirror's DOM.
+  // 'ins' lines get a green class; 'del' lines become ghost elements injected
+  // between the live .cm-line nodes.
+  private applyLineDiffHighlights(
+    cellNode: HTMLElement,
+    before: string,
+    after: string
+  ): void {
+    const ops = this.computeLineDiff(before, after);
+    const cmContent = cellNode.querySelector('.cm-content');
+    if (!cmContent) {
+      return;
+    }
+    // Only direct .cm-line children — skip existing ghost elements.
+    const cmLines = Array.from(
+      cmContent.querySelectorAll(':scope > .cm-line')
+    ) as HTMLElement[];
+
+    let lineIdx = 0; // tracks position in the rendered (ins + eq) lines
+    for (const { op, line } of ops) {
+      if (op === 'eq') {
+        lineIdx++;
+      } else if (op === 'ins') {
+        if (lineIdx < cmLines.length) {
+          cmLines[lineIdx].classList.add('na-diff-add');
+        }
+        lineIdx++;
+      } else {
+        // Deleted line: inject a read-only ghost div before the current line.
+        const ghost = document.createElement('div');
+        ghost.className = 'na-diff-del';
+        ghost.dataset.naDiffGhost = '1';
+        ghost.textContent = line || '\u00a0';
+        const ref = lineIdx < cmLines.length ? cmLines[lineIdx] : null;
+        if (ref) {
+          cmContent.insertBefore(ghost, ref);
+        } else {
+          cmContent.appendChild(ghost);
+        }
+      }
+    }
+  }
+
+  private clearLineDiffHighlights(): void {
+    const panel = this.tracker.currentWidget;
+    if (!panel) {
+      return;
+    }
+    for (const el of Array.from(
+      panel.node.querySelectorAll('[data-na-diff-ghost]')
+    )) {
+      el.parentNode?.removeChild(el);
+    }
+    for (const el of Array.from(
+      panel.node.querySelectorAll('.na-diff-add')
+    )) {
+      (el as HTMLElement).classList.remove('na-diff-add');
+    }
+  }
+
   private clearNotebookPreviewHighlights(): void {
+    this.lineDiffGeneration++; // cancel any pending line-diff timeout
     const panel = this.tracker.currentWidget;
     if (!panel) {
       return;
@@ -387,6 +492,7 @@ class AgentSidebarWidget extends Widget {
     for (const cell of widgets) {
       cell.removeClass('jp-NotebookAgentPreviewCell');
     }
+    this.clearLineDiffHighlights();
   }
 
   private applyNotebookPreviewHighlights(): void {
@@ -403,6 +509,25 @@ class AgentSidebarWidget extends Widget {
         widgets[idx].addClass('jp-NotebookAgentPreviewCell');
       }
     }
+
+    // Apply line-level diff colours after CodeMirror has rendered.
+    const beforeCells: any[] = (this.lastNotebook as any)?.cells ?? [];
+    const afterCells: any[] = (this.proposedNotebook as any)?.cells ?? [];
+    const gen = ++this.lineDiffGeneration;
+    window.setTimeout(() => {
+      if (gen !== this.lineDiffGeneration) {
+        return; // a newer highlight pass or a clear superseded this one
+      }
+      for (const idx of changedIndexes) {
+        const cellWidget = widgets[idx];
+        if (!cellWidget) {
+          continue;
+        }
+        const before = this.getCellSource(beforeCells[idx]);
+        const after = this.getCellSource(afterCells[idx]);
+        this.applyLineDiffHighlights(cellWidget.node, before, after);
+      }
+    }, 150);
   }
 
   private applyPreviewToNotebook(): void {

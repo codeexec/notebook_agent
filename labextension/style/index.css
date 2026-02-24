@@ -190,6 +190,29 @@
   background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 70%);
 }
 
+/* Line-level diff: added / modified lines */
+.jp-Notebook .na-diff-add {
+  background: rgba(34, 197, 94, 0.15) !important;
+  box-shadow: inset 3px 0 0 #22c55e;
+}
+
+/* Line-level diff: ghost deleted lines injected into .cm-content */
+.na-diff-del {
+  display: block;
+  background: rgba(239, 68, 68, 0.13);
+  box-shadow: inset 3px 0 0 #ef4444;
+  color: #b91c1c;
+  font-family: var(--jp-code-font-family, monospace);
+  font-size: var(--jp-code-font-size, 13px);
+  line-height: var(--jp-code-line-height, 1.5714);
+  padding: 0 var(--jp-code-padding, 4px);
+  text-decoration: line-through;
+  white-space: pre;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.85;
+}
+
 .jp-NotebookAgentSideIcon {
   width: 16px;
   height: 16px;
